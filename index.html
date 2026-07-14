@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميزان — نظام إدارة الحسابات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Two-tone professional palette: black (structure) + burgundy (accent) */
+    --ink:#17151A;
+    --ink-soft:#4A444A;
+    --paper:#FFFFFF;
+    --paper-2:#F2EFEF;
+    --line:#E1DADA;
+    --teal:#1B181C;
+    --teal-dark:#0B0A0C;
+    --teal-tint:#EEEBEB;
+    --gold:#7C1F31;
+    --gold-tint:#F5E5E8;
+    --good:#17151A;
+    --good-tint:#EEEBEB;
+    --bad:#7C1F31;
+    --bad-tint:#F5E5E8;
+    --muted:#6E6669;
+    --white:#FFFFFF;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(23,21,26,.06), 0 8px 24px -10px rgba(23,21,26,.16);
+    font-family:'Inter','Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+  body{min-height:100vh;}
+  h1,h2,h3{font-family:'Manrope','Tajawal','Segoe UI',Tahoma,Arial,sans-serif;margin:0;letter-spacing:-.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  #app{display:flex;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:220px;flex:0 0 220px;background:var(--teal-dark);color:#E8E4E5;
+    display:flex;flex-direction:column;padding:20px 14px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px 6px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px;}
+  .brand-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#9B2740,var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-family:'Manrope',sans-serif;font-size:17px;flex:none;}
+  .brand-name{font-family:'Manrope','Tajawal',sans-serif;font-weight:800;font-size:17px;line-height:1.1;}
+  .brand-sub{font-size:10.5px;color:#A79FA2;margin-top:2px;}
+
+  nav.navlist{display:flex;flex-direction:column;gap:3px;flex:1;}
+  .navbtn{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border:none;background:transparent;
+    color:#C9C3C6;border-radius:9px;font-size:14px;font-weight:600;text-align:right;transition:.15s;
+  }
+  .navbtn:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .navbtn.active{background:var(--gold);color:#fff;}
+  .navbtn .ic{width:18px;text-align:center;flex:none;font-size:15px;}
+  .sidebar-foot{font-size:11px;color:#84797D;padding:10px 6px 0 6px;border-top:1px solid rgba(255,255,255,.1);margin-top:10px;}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 26px;background:var(--white);border-bottom:1px solid var(--line);
+  }
+  .topbar h1{font-size:19px;}
+  .topbar .company-input{
+    border:none;background:transparent;font-family:'Manrope','Tajawal',sans-serif;font-weight:800;font-size:19px;
+    color:var(--ink);padding:2px 4px;border-radius:6px;
+  }
+  .topbar .company-input:hover, .topbar .company-input:focus{background:var(--paper-2);outline:none;}
+  .topbar-right{display:flex;align-items:center;gap:10px;}
+  .pill{
+    display:flex;align-items:center;gap:6px;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted);
+  }
+  .pill b{color:var(--ink);font-family:'IBM Plex Mono',monospace;}
+  .pill.ok{background:#E3F3E9;border-color:#B9E0C7;color:#1F7A4D;}
+  .pill.warn{background:var(--bad-tint);border-color:#E3BEC6;color:var(--bad);}
+  .langbtn{
+    border:1px solid var(--line);background:var(--white);border-radius:8px;padding:7px 12px;
+    font-size:12.5px;font-weight:700;color:var(--teal-dark);
+  }
+  .langbtn:hover{background:var(--teal-tint);}
+
+  .iconbtn{
+    border:1px solid var(--line);background:var(--white);border-radius:8px;width:36px;height:36px;
+    font-size:15px;position:relative;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);
+  }
+  .iconbtn:hover{background:var(--paper-2);}
+  .user-pill{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .notif-wrap{position:relative;}
+  .notif-dot{position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--white);}
+  .notif-dropdown{
+    position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:320px;background:var(--white);
+    border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(23,21,26,.18);
+    display:none;flex-direction:column;z-index:40;overflow:hidden;
+  }
+  .notif-dropdown.show{display:flex;}
+  .notif-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px;}
+  .notif-clear{border:none;background:transparent;color:var(--gold);font-size:11.5px;font-weight:700;}
+  .notif-list{max-height:320px;overflow-y:auto;}
+  .notif-item{padding:11px 14px;border-bottom:1px solid var(--paper-2);font-size:12.5px;}
+  .notif-item.unread{background:var(--gold-tint);}
+  .notif-item .notif-text{color:var(--ink);line-height:1.5;}
+  .notif-item .notif-time{color:var(--muted);font-size:11px;margin-top:4px;}
+  .notif-empty{padding:30px 14px;text-align:center;color:var(--muted);font-size:12.5px;}
+
+  .content{padding:22px 26px 60px 26px;flex:1;overflow-x:auto;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .view-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .view-head h2{font-size:22px;}
+  .view-head p{margin:4px 0 0 0;color:var(--muted);font-size:13px;}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .btn{
+    border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:9px;
+    padding:9px 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn:hover{background:var(--paper-2);}
+  .btn-primary{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .btn-primary:hover{background:var(--teal-dark);}
+  .btn-gold{background:var(--gold);color:#fff;border-color:var(--gold);}
+  .btn-gold:hover{filter:brightness(1.1);}
+  .btn-danger{background:var(--white);color:var(--bad);border-color:#E3BEC6;}
+  .btn-danger:hover{background:var(--bad-tint);}
+  .btn-sm{padding:5px 9px;font-size:12px;border-radius:6px;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  /* ---------- Cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px;}
+  .card{
+    position:relative;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px 18px;
+    box-shadow:var(--shadow);overflow:hidden;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(23,21,26,.08), 0 14px 28px -12px rgba(23,21,26,.2);}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--teal);}
+  .card.c-liab::before{background:var(--gold);}
+  .card.c-eq::before{background:var(--ink-soft);}
+  .card.c-rev::before{background:var(--teal);}
+  .card.c-exp::before{background:var(--bad);}
+  .card .label{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .card .value{font-family:'IBM Plex Mono',monospace;font-size:23px;font-weight:600;margin-top:8px;}
+  .card .value.neg{color:var(--bad);}
+  .card .value.pos{color:var(--good);}
+
+  /* ---------- Scale widget ---------- */
+  .scale-wrap{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:20px;box-shadow:var(--shadow);
+  }
+  .scale-title{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:14px;}
+  .scale{display:flex;align-items:flex-end;gap:18px;}
+  .scale-side{flex:1;}
+  .scale-bar-track{height:14px;background:var(--paper-2);border-radius:999px;overflow:hidden;}
+  .scale-bar-fill{height:100%;border-radius:999px;transition:width .5s ease;}
+  .scale-side.a .scale-bar-fill{background:var(--teal);}
+  .scale-side.b .scale-bar-fill{background:var(--gold);}
+  .scale-nums{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:var(--muted);}
+  .scale-nums b{font-family:'IBM Plex Mono',monospace;color:var(--ink);font-size:14px;}
+  .scale-center{text-align:center;padding:0 6px;}
+  .scale-eq{font-size:20px;color:var(--muted);}
+  .scale-status{font-size:11px;font-weight:800;margin-top:4px;padding:3px 8px;border-radius:999px;display:inline-block;}
+  .scale-status.ok{background:#E3F3E9;color:#1F7A4D;}
+  .scale-status.bad{background:var(--bad-tint);color:var(--bad);}
+
+  /* ---------- Insights row: trend card + donut chart ---------- */
+  .insights-row{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-bottom:20px;}
+  .insights-row.solo{grid-template-columns:1fr;}
+  @media (max-width:800px){.insights-row{grid-template-columns:1fr;}}
+  .trend-card{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px;display:flex;align-items:flex-start;gap:14px;
+  }
+  .trend-icon{font-size:26px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;}
+  .trend-card.up .trend-icon{background:#E3F3E9;color:#1F7A4D;}
+  .trend-card.down .trend-icon{background:var(--bad-tint);color:var(--bad);}
+  .trend-card.flat .trend-icon{background:var(--paper-2);color:var(--muted);}
+  .trend-label{font-weight:800;font-size:14px;font-family:'Manrope',sans-serif;}
+  .trend-value{font-family:'IBM Plex Mono',monospace;font-size:16px;margin-top:4px;}
+  .trend-sub{font-size:11px;color:var(--muted);margin-top:6px;}
+  .donut-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;}
+  .donut-title{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:14px;}
+  .donut-body{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+  .donut-ring{width:130px;height:130px;border-radius:50%;flex:none;position:relative;}
+  .donut-hole{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--white);}
+  .donut-legend{display:flex;flex-direction:column;gap:8px;flex:1;min-width:160px;}
+  .donut-legend-item{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+  .donut-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .donut-legend-label{flex:1;color:var(--ink);}
+  .donut-legend-val{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:12px;}
+
+  /* ---------- Table ---------- */
+  .table-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    background:var(--teal);color:#fff;text-align:right;padding:11px 12px;font-weight:700;font-size:12.5px;
+    position:sticky;top:0;white-space:nowrap;
+  }
+  html[dir="ltr"] thead th{text-align:left;}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--paper-2);}
+  tbody tr:hover{background:var(--paper-2);}
+  tbody tr.lvl0{background:var(--teal-tint);font-weight:800;}
+  tbody tr.lvl0 td{font-family:'Manrope','Tajawal',sans-serif;}
+  tbody tr.lvl1{background:#F5F1E6;font-weight:700;}
+  .num{font-family:'IBM Plex Mono',monospace;text-align:left;white-space:nowrap;}
+  html[dir="rtl"] .num{direction:ltr;text-align:left;}
+  .code{font-family:'IBM Plex Mono',monospace;color:var(--teal-dark);}
+  .indent-name{display:flex;align-items:center;}
+  .badge{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;}
+  .badge.asset{background:var(--teal-tint);color:var(--ink);}
+  .badge.liability{background:var(--gold-tint);color:var(--gold);}
+  .badge.equity{background:var(--teal-tint);color:var(--ink-soft);}
+  .badge.revenue{background:var(--good-tint);color:var(--good);}
+  .badge.expense{background:var(--bad-tint);color:var(--bad);}
+  .badge.neutral{background:var(--paper-2);color:var(--muted);}
+  .row-x{color:var(--bad);border:none;background:transparent;font-size:14px;font-weight:800;}
+  .empty-msg{padding:40px 20px;text-align:center;color:var(--muted);font-size:13.5px;}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .search-input{
+    flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;background:var(--white);
+  }
+  .search-input:focus{outline:2px solid var(--teal-tint);border-color:var(--teal);}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:11.5px;font-weight:700;color:var(--muted);}
+  .field input, .field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--white);}
+  .field input:focus, .field select:focus{outline:2px solid var(--teal-tint);border-color:var(--teal);}
+
+  /* ---------- Journal builder ---------- */
+  .je-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:18px;}
+  .je-banner-msg{padding:11px 16px;border-radius:9px;font-size:13.5px;font-weight:800;margin-bottom:14px;animation:bannerIn .2s ease;}
+  @keyframes bannerIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+  .je-banner-msg.bad{background:var(--bad-tint);color:var(--bad);border:1px solid #E3BEC6;}
+  .je-banner-msg.ok{background:#E3F3E9;color:#1F7A4D;border:1px solid #B9E0C7;}
+  .btn-success{background:#1F7A4D;color:#fff;border-color:#1F7A4D;}
+  .btn-success:hover{background:#186B42;}
+  .je-top{display:grid;grid-template-columns:1fr 2fr 140px;gap:12px;margin-bottom:14px;}
+  .je-lines{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+  .je-line-row{display:grid;grid-template-columns:1fr 130px 130px 40px;gap:8px;padding:8px 10px;align-items:center;border-bottom:1px solid var(--paper-2);}
+  .je-line-row input, .je-line-row select{
+    border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;background:var(--white);
+    width:100%;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .je-line-row input:focus, .je-line-row select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-tint);}
+  .line-account-cell{display:flex;flex-direction:column;gap:4px;}
+  .line-type-badge{align-self:flex-start;}
+  .je-line-row:last-child{border-bottom:none;}
+  .je-line-head{background:var(--paper-2);font-size:11px;font-weight:800;color:var(--muted);}
+  .je-totals{display:flex;gap:18px;align-items:center;font-size:13px;flex-wrap:wrap;}
+  .je-totals b{font-family:'IBM Plex Mono',monospace;}
+  .je-status{font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:999px;letter-spacing:.02em;}
+  .je-status.ok{background:#E3F3E9;color:#1F7A4D;}
+  .je-status.bad{background:var(--bad-tint);color:var(--bad);}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(27,35,33,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:var(--white);border-radius:12px;padding:22px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+  .modal h3{margin-bottom:14px;font-size:16px;}
+  .modal .field{margin-bottom:12px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal-dark);color:#fff;
+    padding:11px 20px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:.25s;z-index:100;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .foot-total td{background:var(--paper-2);font-weight:800;border-top:2px solid var(--line);}
+  .trial-input{width:100%;border:1px solid transparent;background:transparent;font-family:'IBM Plex Mono',monospace;text-align:left;direction:ltr;padding:4px 6px;border-radius:6px;font-size:13px;}
+  .trial-input:hover{border-color:var(--line);background:var(--white);}
+  .trial-input:focus{outline:none;border-color:var(--gold);background:var(--white);}
+  .section-band td{background:var(--teal);color:#fff;font-weight:800;font-family:'Manrope','Tajawal',sans-serif;font-size:13.5px;}
+  .net-band td{background:var(--gold);color:#fff;font-weight:800;}
+
+  .checkline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px;}
+
+  /* ---------- Auth screen ---------- */
+  .auth-screen{
+    min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#0B0A0C 0%,#1B0F14 45%,#2A0F1A 100%);
+    position:relative;padding:20px;overflow:hidden;
+  }
+  .auth-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:blobFloat 14s ease-in-out infinite;}
+  .auth-blob.b1{width:340px;height:340px;background:#8A2340;top:-80px;left:-60px;animation-delay:0s;}
+  .auth-blob.b2{width:280px;height:280px;background:#C79A3C;bottom:-70px;right:-50px;animation-delay:-4s;}
+  .auth-blob.b3{width:220px;height:220px;background:#3E5F8A;top:40%;right:10%;animation-delay:-8s;}
+  .auth-blob.b4{width:200px;height:200px;background:#5B2A6B;bottom:15%;left:8%;animation-delay:-11s;}
+  @keyframes blobFloat{
+    0%,100%{transform:translate(0,0) scale(1);}
+    33%{transform:translate(30px,-25px) scale(1.08);}
+    66%{transform:translate(-20px,20px) scale(.94);}
+  }
+  .auth-lang{position:absolute;top:20px;inset-inline-end:20px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;z-index:5;backdrop-filter:blur(6px);}
+  .auth-lang:hover{background:rgba(255,255,255,.2);}
+  .auth-card{
+    position:relative;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.5);border-radius:18px;padding:34px 30px;width:100%;max-width:390px;
+    box-shadow:0 30px 90px rgba(0,0,0,.45);animation:cardIn .5s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+  .auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .auth-brand .brand-mark{animation:markPulse 3s ease-in-out infinite;}
+  @keyframes markPulse{0%,100%{box-shadow:0 0 0 0 rgba(124,31,49,.4);}50%{box-shadow:0 0 0 8px rgba(124,31,49,0);}}
+  .auth-brand .brand-name{color:var(--ink);}
+  .auth-brand .brand-sub{color:var(--muted);}
+  .auth-tagline{font-size:12.5px;color:var(--gold);font-weight:700;margin-bottom:20px;}
+  .auth-title{font-size:19px;margin-bottom:18px;}
+  .auth-error{background:var(--bad-tint);color:var(--bad);font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:8px;margin-bottom:14px;animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .auth-card .field{margin-bottom:14px;}
+  .auth-card .field input{width:100%;padding:10px 12px;transition:box-shadow .15s ease, border-color .15s ease;}
+  .auth-card .field input:focus{box-shadow:0 0 0 3px var(--gold-tint);}
+  .auth-submit{width:100%;justify-content:center;padding:11px;font-size:14px;margin-top:4px;transition:transform .12s ease, box-shadow .12s ease;}
+  .auth-submit:hover{transform:translateY(-1px);box-shadow:0 8px 18px -6px rgba(124,31,49,.55);}
+  .auth-switch{text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;}
+  .auth-switch button{border:none;background:transparent;color:var(--gold);font-weight:800;padding:0 4px;font-size:12.5px;}
+
+  /* ---------- Welcome overlay after login ---------- */
+  .welcome-overlay{
+    position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:linear-gradient(135deg,#0B0A0C 0%,#1B0F14 45%,#2A0F1A 100%);color:#fff;text-align:center;padding:20px;
+    animation:fadeInOverlay .35s ease;
+  }
+  @keyframes fadeInOverlay{from{opacity:0;}to{opacity:1;}}
+  .welcome-overlay.out{animation:fadeOutOverlay .4s ease forwards;}
+  @keyframes fadeOutOverlay{to{opacity:0;}}
+  .welcome-mark{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#9B2740,var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-family:'Manrope',sans-serif;font-size:28px;margin-bottom:22px;animation:markPop .5s cubic-bezier(.22,1,.36,1);}
+  @keyframes markPop{0%{transform:scale(0);}70%{transform:scale(1.12);}100%{transform:scale(1);}}
+  .welcome-hello{font-family:'Manrope',sans-serif;font-weight:500;font-size:15px;color:#D9B9C0;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;opacity:0;animation:riseIn .5s ease .15s forwards;}
+  .welcome-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:34px;margin-bottom:14px;opacity:0;animation:riseIn .5s ease .28s forwards;}
+  .welcome-tagline{font-size:14px;color:#C9C1C4;max-width:380px;line-height:1.6;opacity:0;animation:riseIn .5s ease .42s forwards;margin-bottom:26px;}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .welcome-enter{opacity:0;animation:riseIn .5s ease .56s forwards;}
+
+  @media print{
+    @page{ size: landscape; margin: 10mm; }
+    .sidebar, .topbar, .actions, .toolbar, .je-card, .no-print, .welcome-overlay{display:none !important;}
+    body{background:#fff;}
+    .content{padding:0;}
+    .table-card{box-shadow:none;border:1px solid #000;}
+    table{font-size:10.5px;}
+    thead th{background:#222 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .section-band td{background:#222 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .net-band td{background:#ccc !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+
+  @media (max-width:900px){
+    .sidebar{width:64px;flex:0 0 64px;padding:14px 8px;}
+    .brand-name,.brand-sub,.navbtn span.lbl{display:none;}
+    .navbtn{justify-content:center;padding:12px 4px;}
+    .content{padding:16px;}
+    .je-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBody"></div></div>
+
+<script>
+/* =====================================================================
+   ميزان — نظام إدارة الحسابات
+   تطبيق صفحة واحدة، يعمل بدون إنترنت، يخزن البيانات محلياً في المتصفح
+   ===================================================================== */
+
+const DEFAULT_ACCOUNTS = [{"code": "1", "en": "Assets", "ar": "الأصول", "level": 0, "type": "asset"}, {"code": "1001", "en": "Current Assets", "ar": "الأصول المتداولة", "level": 1, "type": "asset"}, {"code": "1002", "en": "Cash on Hand", "ar": "نقدية بالخزينة", "level": 2, "type": "asset"}, {"code": "1003", "en": "Cash in Bank", "ar": "نقدية بالبنك", "level": 2, "type": "asset"}, {"code": "1004", "en": "Petty Cash", "ar": "عهدة نقدية", "level": 2, "type": "asset"}, {"code": "1005", "en": "Accounts Receivable", "ar": "حسابات مدينة (عملاء)", "level": 2, "type": "asset"}, {"code": "1006", "en": "Allowance for Doubtful Accounts", "ar": "مخصص الديون المشكوك فيها", "level": 3, "type": "asset"}, {"code": "1007", "en": "Notes Receivable", "ar": "أوراق قبض", "level": 2, "type": "asset"}, {"code": "1008", "en": "Inventory - Raw Materials", "ar": "مخزون - مواد خام", "level": 2, "type": "asset"}, {"code": "1009", "en": "Inventory - Work in Process", "ar": "مخزون - إنتاج تحت التشغيل", "level": 2, "type": "asset"}, {"code": "1010", "en": "Inventory - Finished Goods", "ar": "مخزون - إنتاج تام", "level": 2, "type": "asset"}, {"code": "1011", "en": "Prepaid Expenses", "ar": "مصروفات مدفوعة مقدماً", "level": 2, "type": "asset"}, {"code": "1012", "en": "Supplies", "ar": "مهمات ومستلزمات", "level": 2, "type": "asset"}, {"code": "1013", "en": "Fixed Assets", "ar": "الأصول الثابتة", "level": 1, "type": "asset"}, {"code": "1014", "en": "Land", "ar": "أراضي", "level": 2, "type": "asset"}, {"code": "1015", "en": "Buildings", "ar": "مباني", "level": 2, "type": "asset"}, {"code": "1016", "en": "Machinery & Equipment", "ar": "آلات ومعدات", "level": 2, "type": "asset"}, {"code": "1017", "en": "Furniture & Fixtures", "ar": "أثاث وتجهيزات", "level": 2, "type": "asset"}, {"code": "1018", "en": "Vehicles", "ar": "سيارات ووسائل نقل", "level": 2, "type": "asset"}, {"code": "1019", "en": "Office Equipment", "ar": "معدات مكتبية", "level": 2, "type": "asset"}, {"code": "1020", "en": "Intangible Assets", "ar": "الأصول غير الملموسة", "level": 1, "type": "asset"}, {"code": "1021", "en": "Goodwill", "ar": "شهرة المحل", "level": 2, "type": "asset"}, {"code": "1022", "en": "Patents", "ar": "براءات اختراع", "level": 2, "type": "asset"}, {"code": "1023", "en": "Trademarks", "ar": "علامات تجارية", "level": 2, "type": "asset"}, {"code": "1024", "en": "Copyrights", "ar": "حقوق نشر", "level": 2, "type": "asset"}, {"code": "2", "en": "Liabilities", "ar": "الالتزامات", "level": 0, "type": "liability"}, {"code": "2001", "en": "Current Liabilities", "ar": "الالتزامات المتداولة", "level": 1, "type": "liability"}, {"code": "2002", "en": "Accounts Payable", "ar": "حسابات دائنة (موردون)", "level": 2, "type": "liability"}, {"code": "2003", "en": "Notes Payable - Short Term", "ar": "أوراق دفع قصيرة الأجل", "level": 2, "type": "liability"}, {"code": "2004", "en": "Accrued Expenses Payable", "ar": "مصروفات مستحقة الدفع", "level": 2, "type": "liability"}, {"code": "2005", "en": "Accrued Salaries", "ar": "رواتب مستحقة", "level": 3, "type": "liability"}, {"code": "2006", "en": "Accrued Rent", "ar": "إيجار مستحق", "level": 3, "type": "liability"}, {"code": "2007", "en": "Accrued Utilities", "ar": "مرافق مستحقة", "level": 3, "type": "liability"}, {"code": "2008", "en": "Unearned Revenue", "ar": "إيرادات مقدمة", "level": 2, "type": "liability"}, {"code": "2009", "en": "Income Tax Payable", "ar": "ضريبة دخل مستحقة", "level": 2, "type": "liability"}, {"code": "2010", "en": "Current Portion of Long-Term Debt", "ar": "الجزء المتداول من قروض طويلة الأجل", "level": 2, "type": "liability"}, {"code": "2011", "en": "Long-Term Liabilities", "ar": "الالتزامات طويلة الأجل", "level": 1, "type": "liability"}, {"code": "2012", "en": "Long-Term Loans", "ar": "قروض طويلة الأجل", "level": 2, "type": "liability"}, {"code": "2013", "en": "Bonds Payable", "ar": "سندات دفع", "level": 2, "type": "liability"}, {"code": "2014", "en": "Lease Obligations", "ar": "التزامات إيجار تمويلي", "level": 2, "type": "liability"}, {"code": "3", "en": "Equity", "ar": "حقوق الملكية", "level": 0, "type": "equity"}, {"code": "3001", "en": "Share Capital / Capital Stock", "ar": "رأس المال", "level": 1, "type": "equity"}, {"code": "3002", "en": "Additional Paid-In Capital", "ar": "علاوة إصدار", "level": 1, "type": "equity"}, {"code": "3003", "en": "Retained Earnings", "ar": "أرباح محتجزة", "level": 1, "type": "equity"}, {"code": "3004", "en": "Treasury Stock", "ar": "أسهم خزينة", "level": 1, "type": "equity"}, {"code": "3005", "en": "Dividends", "ar": "توزيعات أرباح", "level": 1, "type": "equity"}, {"code": "3006", "en": "Other Comprehensive Income", "ar": "دخل شامل آخر", "level": 1, "type": "equity"}, {"code": "4", "en": "Revenues", "ar": "الإيرادات", "level": 0, "type": "revenue"}, {"code": "4001", "en": "Sales Revenue", "ar": "إيرادات المبيعات", "level": 1, "type": "revenue"}, {"code": "4002", "en": "Sales Returns & Allowances", "ar": "مردودات ومسموحات المبيعات", "level": 1, "type": "revenue"}, {"code": "4003", "en": "Sales Discounts", "ar": "خصم مسموح به", "level": 1, "type": "revenue"}, {"code": "4004", "en": "Service Revenue", "ar": "إيرادات الخدمات", "level": 1, "type": "revenue"}, {"code": "4005", "en": "Rental Revenue", "ar": "إيرادات إيجار", "level": 1, "type": "revenue"}, {"code": "4006", "en": "Interest Revenue", "ar": "إيرادات فوائد", "level": 1, "type": "revenue"}, {"code": "4007", "en": "Dividend Revenue", "ar": "إيرادات توزيعات أرباح", "level": 1, "type": "revenue"}, {"code": "4008", "en": "Gain on Sale of Assets", "ar": "أرباح بيع أصول", "level": 1, "type": "revenue"}, {"code": "4009", "en": "Commission Revenue", "ar": "إيرادات عمولة", "level": 1, "type": "revenue"}, {"code": "5", "en": "Expenses", "ar": "المصروفات", "level": 0, "type": "expense"}, {"code": "5001", "en": "Operating Expenses", "ar": "مصروفات تشغيلية", "level": 1, "type": "expense"}, {"code": "5002", "en": "Cost of Goods Sold (COGS)", "ar": "تكلفة البضاعة المباعة", "level": 2, "type": "expense"}, {"code": "5003", "en": "Salaries & Wages Expense", "ar": "مصروف رواتب وأجور", "level": 2, "type": "expense"}, {"code": "5004", "en": "Rent Expense", "ar": "مصروف إيجار", "level": 2, "type": "expense"}, {"code": "5005", "en": "Utilities Expense", "ar": "مصروف مرافق", "level": 2, "type": "expense"}, {"code": "5006", "en": "Insurance Expense", "ar": "مصروف تأمين", "level": 2, "type": "expense"}, {"code": "5007", "en": "Depreciation Expense", "ar": "مصروف إهلاك", "level": 2, "type": "expense"}, {"code": "5008", "en": "Advertising Expense", "ar": "مصروف إعلان", "level": 2, "type": "expense"}, {"code": "5009", "en": "Transportation & Freight Expense", "ar": "مصروف نقل وشحن", "level": 2, "type": "expense"}, {"code": "5010", "en": "Maintenance & Repair Expense", "ar": "مصروف صيانة وإصلاح", "level": 2, "type": "expense"}, {"code": "5011", "en": "Non-Operating Expenses", "ar": "مصروفات غير تشغيلية", "level": 1, "type": "expense"}, {"code": "5012", "en": "Interest Expense", "ar": "مصروف فوائد", "level": 2, "type": "expense"}, {"code": "5013", "en": "Income Tax Expense", "ar": "مصروف ضريبة الدخل", "level": 2, "type": "expense"}, {"code": "5014", "en": "Loss on Sale of Assets", "ar": "خسائر بيع أصول", "level": 2, "type": "expense"}]
+;
+
+const STORAGE_KEYS = {
+  accounts: 'daftar_accounts_v1',
+  entries: 'daftar_entries_v1',
+  lang: 'daftar_lang_v1',
+  company: 'daftar_company_v1',
+  opening: 'daftar_opening_v1',
+  users: 'daftar_users_v1',
+  session: 'daftar_session_v1'
+};
+
+let STATE = {
+  lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
+  company: localStorage.getItem(STORAGE_KEYS.company) || 'Accounting Information System',
+  accounts: [],
+  entries: [],
+  opening: {},
+  view: 'dashboard',
+  jeDraft: { date: todayStr(), explanation: '', lines: [] },
+  ledgerCode: null,
+  filters: { accSearch: '', jeFrom:'', jeTo:'', jeCode:'' },
+  showEmptyTrial: false,
+  notifications: [],
+  notifOpen: false,
+  user: null
+};
+window.STATE = STATE; // متاح لأغراض الفحص والتصحيح
+
+function todayStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+
+function loadState(){
+  try{
+    const a = localStorage.getItem(STORAGE_KEYS.accounts);
+    STATE.accounts = a ? JSON.parse(a) : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+  }catch(e){ STATE.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)); }
+  try{
+    const e = localStorage.getItem(STORAGE_KEYS.entries);
+    STATE.entries = e ? JSON.parse(e) : [];
+  }catch(e){ STATE.entries = []; }
+  try{
+    const o = localStorage.getItem(STORAGE_KEYS.opening);
+    STATE.opening = o ? JSON.parse(o) : {};
+  }catch(e){ STATE.opening = {}; }
+}
+function persistAccounts(){ localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(STATE.accounts)); }
+function persistEntries(){ localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(STATE.entries)); }
+function persistLang(){ localStorage.setItem(STORAGE_KEYS.lang, STATE.lang); }
+function persistCompany(){ localStorage.setItem(STORAGE_KEYS.company, STATE.company); }
+function persistOpening(){ localStorage.setItem(STORAGE_KEYS.opening, JSON.stringify(STATE.opening)); }
+
+/* ---------------------------- تسجيل الدخول (محلي بالكامل) ---------------------------- */
+// تنبيه: هذا تحقق بسيط من جهة العميل فقط لغرض عرض تدفق تسجيل الدخول/الخروج
+// في مشروع محلي بدون خادم، وليس نظام حماية حقيقي.
+function simpleHash(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (Math.imul(31,h) + str.charCodeAt(i)) | 0; }
+  return 'h' + Math.abs(h).toString(36) + str.length;
+}
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || {}; }catch(e){ return {}; }
+}
+function saveUsers(u){ localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(u)); }
+function getSessionUser(){ return sessionStorage.getItem(STORAGE_KEYS.session) || null; }
+function setSessionUser(username){ sessionStorage.setItem(STORAGE_KEYS.session, username); }
+function clearSessionUser(){ sessionStorage.removeItem(STORAGE_KEYS.session); }
+
+function registerUser(username, password){
+  const users = getUsers();
+  const key = username.trim().toLowerCase();
+  if(!key || !password) return {ok:false, msg: STATE.lang==='ar'?'من فضلك أكملي كل الحقول':'Please fill in all fields'};
+  if(users[key]) return {ok:false, msg: STATE.lang==='ar'?'اسم المستخدم موجود بالفعل':'Username already exists'};
+  users[key] = { display: username.trim(), hash: simpleHash(password) };
+  saveUsers(users);
+  return {ok:true};
+}
+function loginUser(username, password){
+  const users = getUsers();
+  const key = username.trim().toLowerCase();
+  const u = users[key];
+  if(!u || u.hash !== simpleHash(password)) return {ok:false, msg: STATE.lang==='ar'?'اسم المستخدم أو كلمة المرور غير صحيحة':'Incorrect username or password'};
+  return {ok:true, display: u.display};
+}
+function logoutUser(){
+  clearSessionUser();
+  STATE.user = null;
+  STATE.view = 'dashboard';
+  renderAuthGate();
+}
+
+/* ---------------------------- ترجمة الواجهة ---------------------------- */
+const I18N = {
+  ar:{
+    dashboard:'لوحة التحكم', accounts:'دليل الحسابات', journal:'قيود اليومية', trial:'ميزان المراجعة',
+    ledger:'الأستاذ العام', income:'قائمة الدخل', balance:'الميزانية العمومية',
+    dash_sub:'نظرة عامة على الوضع المالي', accounts_sub:'إدارة شجرة الحسابات المستخدمة في القيود',
+    journal_sub:'تسجيل القيود المحاسبية بنظام القيد المزدوج', trial_sub:'إجمالي الحركة والأرصدة لكل حساب',
+    ledger_sub:'تفاصيل الحركة على حساب واحد مع الرصيد التراكمي', income_sub:'صافي الربح أو الخسارة عن الفترة',
+    balance_sub:'الأصول مقابل الالتزامات وحقوق الملكية',
+    total_assets:'إجمالي الأصول', total_liab:'إجمالي الالتزامات', total_eq:'إجمالي حقوق الملكية',
+    total_rev:'إجمالي الإيرادات', total_exp:'إجمالي المصروفات', net_income:'صافي الربح / الخسارة',
+    entries_count:'عدد القيود', balanced:'متزنة', unbalanced:'غير متزنة',
+    scale_title:'معادلة الميزانية: الأصول = الالتزامات + حقوق الملكية',
+    search_ph:'ابحث بالكود أو الاسم...', code:'الكود', name:'اسم الحساب', level:'المستوى', type:'النوع',
+    add_account:'إضافة حساب', restore_defaults:'استعادة الافتراضي', export_excel:'تصدير Excel', print:'طباعة',
+    action:'إجراء', asset:'أصل', liability:'التزام', equity:'حقوق ملكية', revenue:'إيراد', expense:'مصروف',
+    date:'التاريخ', explanation:'البيان', debit:'مدين', credit:'دائن', add_line:'إضافة سطر',
+    post_entry:'ترحيل القيد', difference:'الفرق', status:'الحالة', clear_draft:'إفراغ',
+    je_no:'رقم القيد', delete:'حذف', from:'من', to:'إلى', code_filter:'كود الحساب', clear_filter:'مسح الفلتر',
+    export_json:'تصدير نسخة احتياطية', import_json:'استيراد نسخة احتياطية',
+    account_name:'اسم الحساب أو الكود', all_accounts:'كل الحسابات', running_balance:'الرصيد التراكمي',
+    opening:'رصيد افتتاحي', closing:'الرصيد الختامي', counterpart:'الحساب المقابل',
+    show_empty:'إظهار الحسابات ذات الرصيد الصفري', beginning:'أول المدة', movement:'الحركة', totals:'الإجمالي', balances:'الأرصدة',
+    total_revenue_line:'إجمالي الإيرادات', total_expenses_line:'إجمالي المصروفات',
+    total_liab_eq:'إجمالي الالتزامات وحقوق الملكية', retained_current:'أرباح (خسائر) العام الحالي',
+    company_name_ph:'اسم الشركة', cancel:'إلغاء', save:'حفظ', confirm_delete:'تأكيد الحذف؟',
+    no_data:'لا توجد بيانات بعد', select_account:'اختر حساباً لعرض حركته',
+    parent_hint:'اختر المستوى المناسب حسب موضع الحساب في الشجرة',
+    added:'تمت الإضافة', deleted:'تم الحذف', posted:'تم ترحيل القيد بنجاح', restored:'تم استرجاع الدليل الافتراضي',
+    err_unbalanced:'لا يمكن ترحيل القيد: المدين لا يساوي الدائن', err_empty_lines:'أضيفي سطرين على الأقل',
+    err_code_exists:'هذا الكود مستخدم بالفعل', err_has_children:'لا يمكن حذف حساب له حسابات فرعية',
+    err_has_movement:'لا يمكن حذف حساب له حركة مسجلة في القيود',
+    backup_saved:'تم حفظ النسخة الاحتياطية', backup_loaded:'تم استيراد البيانات بنجاح', backup_error:'ملف غير صالح',
+    total:'الإجمالي', unnamed_je:'بدون بيان', offline_note:'تخزين محلي بالكامل — لا حاجة للإنترنت',
+    assets_section:'الأصول', not_balanced:'غير متزنة', is_balanced:'متزنة',
+    login:'تسجيل الدخول', logout:'تسجيل الخروج', register:'إنشاء حساب', username:'اسم المستخدم', password:'كلمة المرور',
+    no_account_yet:'مفيش حساب؟', have_account:'عندك حساب بالفعل؟', create_account_btn:'إنشاء الحساب', login_btn:'دخول',
+    welcome_back:'أهلاً بيكِ من جديد', create_your_account:'إنشاء حساب جديد', app_tagline:'نظام إدارة الحسابات المحلي',
+    account_created:'تم إنشاء الحساب، سجّلي دخولك الآن', logged_in:'تم تسجيل الدخول بنجاح', logged_out:'تم تسجيل الخروج',
+    notifications:'الإشعارات', no_notifications:'لا توجد إشعارات', notif_posted:'تم ترحيل القيد رقم {no} — تم تحديث ميزان المراجعة وقائمة الدخل والميزانية والأستاذ العام',
+    mark_all_read:'تعليم الكل كمقروء', boy:'أول المدة', total_col:'الإجمالي', show_empty_boy:'إظهار الحسابات الفارغة (لإدخال أول المدة)',
+    welcome_user:'مرحباً', clear_all_data:'مسح كل البيانات', clear_all_confirm:'هل أنتِ متأكدة؟ هذا سيمسح كل القيود والأرصدة الافتتاحية ويرجع دليل الحسابات للوضع الافتراضي — لا يمكن التراجع عن هذا الإجراء.',
+    clear_all_done:'تم مسح كل البيانات بنجاح', welcome_headline:'أهلاً بيكِ في نظام إدارة الحسابات', welcome_sub:'سجّلي كل معاملة، وخلي دفاترك متزنة دايماً',
+    trend_up:'الشركة في نمو', trend_down:'الشركة في تراجع', trend_flat:'لا يوجد نشاط بعد', trend_flat_active:'الإيرادات تساوي المصروفات',
+    trend_sub:'بناءً على صافي الربح/الخسارة التراكمي', expense_breakdown:'توزيع المصروفات', search_accounts_ph:'اكتبي الكود أو اسم الحساب...'
+  },
+  en:{
+    dashboard:'Dashboard', accounts:'Chart of Accounts', journal:'Journal Entries', trial:'Trial Balance',
+    ledger:'General Ledger', income:'Income Statement', balance:'Balance Sheet',
+    dash_sub:'Overview of the financial position', accounts_sub:'Manage the account tree used in entries',
+    journal_sub:'Record double-entry accounting transactions', trial_sub:'Total movement and balance per account',
+    ledger_sub:'Transaction detail for a single account with running balance', income_sub:'Net profit or loss for the period',
+    balance_sub:'Assets vs. liabilities and equity',
+    total_assets:'Total Assets', total_liab:'Total Liabilities', total_eq:'Total Equity',
+    total_rev:'Total Revenue', total_exp:'Total Expenses', net_income:'Net Income / Loss',
+    entries_count:'Journal Entries', balanced:'Balanced', unbalanced:'Unbalanced',
+    scale_title:'Accounting equation: Assets = Liabilities + Equity',
+    search_ph:'Search by code or name...', code:'Code', name:'Account Name', level:'Level', type:'Type',
+    add_account:'Add Account', restore_defaults:'Restore Defaults', export_excel:'Export Excel', print:'Print',
+    action:'Action', asset:'Asset', liability:'Liability', equity:'Equity', revenue:'Revenue', expense:'Expense',
+    date:'Date', explanation:'Description', debit:'Debit', credit:'Credit', add_line:'Add Line',
+    post_entry:'Post Entry', difference:'Difference', status:'Status', clear_draft:'Clear',
+    je_no:'JE No.', delete:'Delete', from:'From', to:'To', code_filter:'Account code', clear_filter:'Clear Filter',
+    export_json:'Export Backup', import_json:'Import Backup',
+    account_name:'Account name or code', all_accounts:'All Accounts', running_balance:'Running Balance',
+    opening:'Opening Balance', closing:'Closing Balance', counterpart:'Counterpart',
+    show_empty:'Show zero-balance accounts', beginning:'Beginning', movement:'Movement', totals:'Totals', balances:'Balances',
+    total_revenue_line:'Total Revenue', total_expenses_line:'Total Expenses',
+    total_liab_eq:'Total Liabilities & Equity', retained_current:'Current Year Earnings',
+    company_name_ph:'Company name', cancel:'Cancel', save:'Save', confirm_delete:'Confirm delete?',
+    no_data:'No data yet', select_account:'Select an account to view its activity',
+    parent_hint:'Pick the level that matches where this account sits in the tree',
+    added:'Added', deleted:'Deleted', posted:'Entry posted successfully', restored:'Default chart restored',
+    err_unbalanced:'Not Balanced — Debit must equal Credit', err_empty_lines:'Add at least two lines',
+    err_code_exists:'This code is already used', err_has_children:'Cannot delete an account with sub-accounts',
+    err_has_movement:'Cannot delete an account with posted movement',
+    backup_saved:'Backup saved', backup_loaded:'Data imported successfully', backup_error:'Invalid file',
+    total:'Total', unnamed_je:'No description', offline_note:'Runs fully offline — no internet required',
+    assets_section:'Assets', not_balanced:'Not Balanced', is_balanced:'Balanced',
+    login:'Log In', logout:'Log Out', register:'Create Account', username:'Username', password:'Password',
+    no_account_yet:"Don't have an account?", have_account:'Already have an account?', create_account_btn:'Create Account', login_btn:'Log In',
+    welcome_back:'Welcome back', create_your_account:'Create your account', app_tagline:'Local Accounting Management System',
+    account_created:'Account created — please log in', logged_in:'Logged in successfully', logged_out:'Logged out',
+    notifications:'Notifications', no_notifications:'No notifications yet', notif_posted:'Entry #{no} posted — Trial Balance, Income Statement, Balance Sheet & Ledger updated',
+    mark_all_read:'Mark all as read', boy:'Beginning of Year', total_col:'Total', show_empty_boy:'Show empty rows (for entering BOY)',
+    welcome_user:'Welcome', clear_all_data:'Clear All Data', clear_all_confirm:'Are you sure? This will permanently delete all journal entries and opening balances, and reset the chart of accounts to default. This cannot be undone.',
+    clear_all_done:'All data cleared successfully', welcome_headline:'Welcome to the Accounting Information System', welcome_sub:'Record every transaction and keep your books perfectly balanced',
+    trend_up:'Company is growing', trend_down:'Company is declining', trend_flat:'No activity yet', trend_flat_active:'Revenue equals expenses',
+    trend_sub:'Based on cumulative net income / loss', expense_breakdown:'Expense Breakdown', search_accounts_ph:'Type account code or name...'
+  }
+};
+function t(k){ return I18N[STATE.lang][k] || k; }
+function tf(k, params){
+  let s = t(k);
+  Object.entries(params||{}).forEach(([key,val])=>{ s = s.replace('{'+key+'}', val); });
+  return s;
+}
+
+/* ---------------------------- أدوات عامة ---------------------------- */
+function fmt(n){
+  n = Number(n)||0;
+  const neg = n < -0.004;
+  const abs = Math.abs(n);
+  const s = abs.toLocaleString(STATE.lang==='ar'?'en-US':'en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return neg ? '('+s+')' : s;
+}
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function parseDateDMY(s){
+  const [d,m,y] = (s||'').split('/').map(Number);
+  if(!d||!m||!y) return null;
+  return new Date(y,m-1,d);
+}
+
+/* ---------------------------- شجرة الحسابات ---------------------------- */
+function buildTree(){
+  // يحدد الأب لكل حساب حسب المستوى وترتيب الظهور في القائمة
+  const stack = [];
+  STATE.accounts.forEach(acc=>{
+    while(stack.length && stack[stack.length-1].level >= acc.level) stack.pop();
+    acc.parentCode = stack.length ? stack[stack.length-1].code : null;
+    stack.push(acc);
+  });
+  const childrenMap = {};
+  STATE.accounts.forEach(a=>{ childrenMap[a.code] = []; });
+  STATE.accounts.forEach(a=>{ if(a.parentCode!=null && childrenMap[a.parentCode]) childrenMap[a.parentCode].push(a.code); });
+  return childrenMap;
+}
+
+function accountByCode(code){ return STATE.accounts.find(a=>a.code===code); }
+
+/* ---------------------------- حساب الحركات والأرصدة ---------------------------- */
+function directMovement(){
+  const mv = {};
+  STATE.entries.forEach(je=>{
+    je.lines.forEach(l=>{
+      if(!mv[l.code]) mv[l.code] = {debit:0, credit:0};
+      mv[l.code].debit += Number(l.debit)||0;
+      mv[l.code].credit += Number(l.credit)||0;
+    });
+  });
+  return mv;
+}
+
+function subtreeMovement(childrenMap, direct){
+  const memo = {};
+  function calc(code){
+    if(memo[code]) return memo[code];
+    let d = (direct[code]?.debit)||0, c = (direct[code]?.credit)||0;
+    (childrenMap[code]||[]).forEach(ch=>{
+      const r = calc(ch);
+      d += r.debit; c += r.credit;
+    });
+    memo[code] = {debit:d, credit:c};
+    return memo[code];
+  }
+  STATE.accounts.forEach(a=>calc(a.code));
+  return memo;
+}
+
+function normalBalance(type, debit, credit){
+  if(type==='asset' || type==='expense') return debit - credit;
+  return credit - debit;
+}
+
+function openingDirect(){
+  const ob = {};
+  Object.entries(STATE.opening||{}).forEach(([code,v])=>{
+    ob[code] = {debit:Number(v.debit)||0, credit:Number(v.credit)||0};
+  });
+  return ob;
+}
+
+function getReportData(){
+  const childrenMap = buildTree();
+  const direct = directMovement();
+  const subtree = subtreeMovement(childrenMap, direct);
+  const openingDir = openingDirect();
+  const subtreeOpening = subtreeMovement(childrenMap, openingDir);
+  const roots = { asset:'1', liability:'2', equity:'3', revenue:'4', expense:'5' };
+  const totals = {};
+  Object.entries(roots).forEach(([type, code])=>{
+    const acc = accountByCode(code);
+    const mv = subtree[code] || {debit:0,credit:0};
+    // الأرصدة الافتتاحية تخص الحسابات الدائمة فقط (أصول/التزامات/حقوق ملكية)
+    const ob = (type==='revenue'||type==='expense') ? {debit:0,credit:0} : (subtreeOpening[code]||{debit:0,credit:0});
+    totals[type] = acc ? normalBalance(type, mv.debit+ob.debit, mv.credit+ob.credit) : 0;
+  });
+  const netIncome = (totals.revenue||0) - (totals.expense||0);
+  return { childrenMap, direct, subtree, openingDir, subtreeOpening, totals, netIncome };
+}
+
+/* =====================================================================
+   البناء العام للواجهة (Shell)
+   ===================================================================== */
+const NAV_ITEMS = [
+  {id:'dashboard', ic:'&#9635;'}, {id:'accounts', ic:'&#9776;'}, {id:'journal', ic:'&#9998;'},
+  {id:'trial', ic:'&#9878;'}, {id:'ledger', ic:'&#128220;'}, {id:'income', ic:'&#128200;'}, {id:'balance', ic:'&#127974;'}
+];
+
+function renderShell(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">م</div>
+        <div>
+          <div class="brand-name">ميزان</div>
+          <div class="brand-sub">Mizan Accounting</div>
+        </div>
+      </div>
+      <nav class="navlist">
+        ${NAV_ITEMS.map(n=>`
+          <button class="navbtn ${STATE.view===n.id?'active':''}" data-view="${n.id}">
+            <span class="ic">${n.ic}</span><span class="lbl">${t(n.id)}</span>
+          </button>`).join('')}
+      </nav>
+      <div class="sidebar-foot">${t('offline_note')}</div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input class="company-input" id="companyInput" value="${escapeHtml(STATE.company)}" />
+        </div>
+        <div class="topbar-right">
+          <span class="pill" id="statusPill"></span>
+          <div class="notif-wrap">
+            <button class="iconbtn" id="notifBtn" title="${t('notifications')}">
+              &#128276;${STATE.notifications.some(n=>!n.read) ? `<span class="notif-dot"></span>` : ''}
+            </button>
+            <div class="notif-dropdown ${STATE.notifOpen?'show':''}" id="notifDropdown">
+              <div class="notif-head">
+                <b>${t('notifications')}</b>
+                ${STATE.notifications.length ? `<button class="notif-clear" id="notifMarkRead">${t('mark_all_read')}</button>` : ''}
+              </div>
+              <div class="notif-list">
+                ${
+                  STATE.notifications.slice().reverse().map(n=>`
+                    <div class="notif-item ${n.read?'':'unread'}">
+                      <div class="notif-text">${escapeHtml(n.text)}</div>
+                      <div class="notif-time">${n.time}</div>
+                    </div>
+                  `).join('') || `<div class="notif-empty">${t('no_notifications')}</div>`
+                }
+              </div>
+            </div>
+          </div>
+          <button class="langbtn" id="langToggle">${STATE.lang==='ar' ? 'EN' : 'AR'}</button>
+          <span class="user-pill">${t('welcome_user')}, ${escapeHtml(STATE.user||'')}</span>
+          <button class="iconbtn" id="logoutBtn" title="${t('logout')}">&#9211;</button>
+        </div>
+      </header>
+      <div class="content" id="content"></div>
+    </div>
+  `;
+  document.documentElement.lang = STATE.lang;
+  document.documentElement.dir = STATE.lang==='ar' ? 'rtl' : 'ltr';
+
+  app.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click', ()=>{
+    STATE.view = b.dataset.view;
+    renderShell();
+  }));
+  document.getElementById('langToggle').addEventListener('click', ()=>{
+    STATE.lang = STATE.lang==='ar' ? 'en' : 'ar';
+    persistLang();
+    renderShell();
+  });
+  document.getElementById('companyInput').addEventListener('change', (e)=>{
+    STATE.company = e.target.value || (STATE.lang==='ar'?'نظام معلومات محاسبي':'Accounting Information System');
+    persistCompany();
+  });
+  document.getElementById('notifBtn').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    STATE.notifOpen = !STATE.notifOpen;
+    renderShell();
+  });
+  const markReadBtn = document.getElementById('notifMarkRead');
+  if(markReadBtn) markReadBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    STATE.notifications.forEach(n=>n.read=true);
+    renderShell();
+  });
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    if(confirm(STATE.lang==='ar'?'تسجيل الخروج؟':'Log out?')) logoutUser();
+  });
+  document.addEventListener('click', (e)=>{
+    if(STATE.notifOpen && !e.target.closest('.notif-wrap')){
+      STATE.notifOpen = false;
+      renderShell();
+    }
+  }, {once:true});
+
+  updateStatusPill();
+  renderView();
+}
+
+function updateStatusPill(){
+  const je = STATE.entries.length;
+  const pill = document.getElementById('statusPill');
+  if(!pill) return;
+  const unbal = STATE.entries.some(e=> Math.abs(lineTotals(e.lines).debit - lineTotals(e.lines).credit) > 0.004);
+  pill.className = 'pill ' + (unbal ? 'warn':'ok');
+  pill.innerHTML = `<b>${je}</b> ${t('entries_count')} · ${unbal ? t('unbalanced') : t('balanced')}`;
+}
+
+function lineTotals(lines){
+  return lines.reduce((a,l)=>({debit:a.debit+(Number(l.debit)||0), credit:a.credit+(Number(l.credit)||0)}), {debit:0,credit:0});
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderView(){
+  const c = document.getElementById('content');
+  const fns = {
+    dashboard: renderDashboard, accounts: renderAccounts, journal: renderJournal,
+    trial: renderTrial, ledger: renderLedger, income: renderIncome, balance: renderBalance
+  };
+  c.innerHTML = '';
+  (fns[STATE.view] || renderDashboard)(c);
+}
+
+/* =====================================================================
+   Dashboard
+   ===================================================================== */
+function renderDashboard(root){
+  const { totals, netIncome, subtree } = getReportData();
+  const equityWithNI = (totals.equity||0) + netIncome;
+  const liabEq = (totals.liability||0) + equityWithNI;
+  const assets = totals.asset||0;
+  const balanced = Math.abs(assets - liabEq) < 0.5;
+  const maxSide = Math.max(assets, liabEq, 1);
+  const isProfit = netIncome > 0.004;
+  const isLoss = netIncome < -0.004;
+
+  // توزيع المصروفات لأهم البنود (لأغراض المخطط الدائري)
+  const expenseLeaves = leafAccounts().filter(a=>a.type==='expense');
+  const expenseData = expenseLeaves
+    .map(a=>({ label: STATE.lang==='ar'?a.ar:a.en, value: (subtree[a.code]?.debit||0) - (subtree[a.code]?.credit||0) }))
+    .filter(d=>d.value > 0.004)
+    .sort((a,b)=>b.value-a.value);
+  let chartItems = expenseData.slice(0,5);
+  const restSum = expenseData.slice(5).reduce((s,d)=>s+d.value,0);
+  if(restSum > 0.004) chartItems.push({label: STATE.lang==='ar'?'أخرى':'Other', value: restSum});
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('dashboard')}</h2><p>${t('dash_sub')}</p></div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="label">${t('total_assets')}</div><div class="value">${fmt(totals.asset)}</div></div>
+      <div class="card c-liab"><div class="label">${t('total_liab')}</div><div class="value">${fmt(totals.liability)}</div></div>
+      <div class="card c-eq"><div class="label">${t('total_eq')}</div><div class="value">${fmt(equityWithNI)}</div></div>
+      <div class="card c-rev"><div class="label">${t('total_rev')}</div><div class="value">${fmt(totals.revenue)}</div></div>
+      <div class="card c-exp"><div class="label">${t('total_exp')}</div><div class="value">${fmt(totals.expense)}</div></div>
+      <div class="card"><div class="label">${t('net_income')}</div><div class="value ${netIncome<0?'neg':'pos'}">${fmt(netIncome)}</div></div>
+    </div>
+
+    <div class="scale-wrap">
+      <div class="scale-title">${t('scale_title')}</div>
+      <div class="scale">
+        <div class="scale-side a">
+          <div class="scale-bar-track"><div class="scale-bar-fill" style="width:${(assets/maxSide*100).toFixed(1)}%"></div></div>
+          <div class="scale-nums"><span>${t('total_assets')}</span><b>${fmt(assets)}</b></div>
+        </div>
+        <div class="scale-center">
+          <div class="scale-eq">=</div>
+          <div class="scale-status ${balanced?'ok':'bad'}">${balanced ? t('balanced') : t('unbalanced')}</div>
+        </div>
+        <div class="scale-side b">
+          <div class="scale-bar-track"><div class="scale-bar-fill" style="width:${(liabEq/maxSide*100).toFixed(1)}%"></div></div>
+          <div class="scale-nums"><span>${t('total_liab')} + ${t('total_eq')}</span><b>${fmt(liabEq)}</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insights-row ${STATE.entries.length?'':'solo'}">
+      ${STATE.entries.length ? `
+      <div class="trend-card ${isProfit?'up':isLoss?'down':'flat'}">
+        <div class="trend-icon">${isProfit?'▲':isLoss?'▼':'—'}</div>
+        <div>
+          <div class="trend-label">${isProfit ? t('trend_up') : isLoss ? t('trend_down') : t('trend_flat_active')}</div>
+          <div class="trend-value">${fmt(Math.abs(netIncome))} ${STATE.lang==='ar'?'صافي':'net'} ${isProfit? t('revenue'): isLoss? t('expense'):''}</div>
+          <div class="trend-sub">${t('trend_sub')}</div>
+        </div>
+      </div>` : ''}
+      <div class="donut-card">
+        <div class="donut-title">${t('expense_breakdown')}</div>
+        ${donutChartHtml(chartItems)}
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>${t('je_no')}</th><th>${t('date')}</th><th>${t('explanation')}</th><th>${t('debit')}</th><th>${t('status')}</th></tr></thead>
+        <tbody>
+        ${
+          STATE.entries.slice().reverse().slice(0,6).map(je=>{
+            const tot = lineTotals(je.lines);
+            const bal = Math.abs(tot.debit-tot.credit) < 0.004;
+            return `<tr><td class="code">#${je.no}</td><td class="mono">${je.date}</td><td>${escapeHtml(je.explanation||t('unnamed_je'))}</td><td class="num">${fmt(tot.debit)}</td><td>${bal?'<span class="badge revenue">'+t('balanced')+'</span>':'<span class="badge expense">'+t('unbalanced')+'</span>'}</td></tr>`;
+          }).join('') || `<tr><td colspan="5" class="empty-msg">${t('no_data')}</td></tr>`
+        }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+const DONUT_PALETTE = ['#7C1F31','#17151A','#C79A3C','#4A444A','#8B5D6B','#3E5F73'];
+function donutChartHtml(items){
+  if(!items.length) return `<div class="empty-msg" style="padding:30px 10px">${t('no_data')}</div>`;
+  const total = items.reduce((s,d)=>s+d.value,0) || 1;
+  let acc = 0;
+  const stops = items.map((d,i)=>{
+    const start = acc/total*360;
+    acc += d.value;
+    const end = acc/total*360;
+    return `${DONUT_PALETTE[i%DONUT_PALETTE.length]} ${start}deg ${end}deg`;
+  }).join(', ');
+  const legend = items.map((d,i)=>`
+    <div class="donut-legend-item">
+      <span class="donut-dot" style="background:${DONUT_PALETTE[i%DONUT_PALETTE.length]}"></span>
+      <span class="donut-legend-label">${escapeHtml(d.label)}</span>
+      <span class="donut-legend-val">${fmt(d.value)}</span>
+    </div>
+  `).join('');
+  return `
+    <div class="donut-body">
+      <div class="donut-ring" style="background:conic-gradient(${stops})"><div class="donut-hole"></div></div>
+      <div class="donut-legend">${legend}</div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   دليل الحسابات
+   ===================================================================== */
+function renderAccounts(root){
+  const q = (STATE.filters.accSearch||'').trim().toLowerCase();
+  const list = STATE.accounts.filter(a=>{
+    if(!q) return true;
+    return a.code.toLowerCase().includes(q) || a.en.toLowerCase().includes(q) || a.ar.toLowerCase().includes(q);
+  });
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('accounts')}</h2><p>${t('accounts_sub')} · ${STATE.accounts.length} ${STATE.lang==='ar'?'حساب':'accounts'}</p></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnAddAcc">+ ${t('add_account')}</button>
+        <button class="btn btn-danger" id="btnRestoreAcc">${t('restore_defaults')}</button>
+        <button class="btn btn-danger" id="btnClearAll">${t('clear_all_data')}</button>
+        <button class="btn" id="btnExportAcc">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintAcc">${t('print')}</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" id="accSearch" placeholder="${t('search_ph')}" value="${escapeHtml(STATE.filters.accSearch)}">
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr>
+          <th style="width:120px">${t('code')}</th><th>${t('name')}</th><th style="width:90px">${t('type')}</th><th style="width:70px">${t('level')}</th><th style="width:50px" class="no-print"></th>
+        </tr></thead>
+        <tbody>
+        ${
+          list.map(a=>{
+            const name = STATE.lang==='ar' ? a.ar : a.en;
+            const pad = 14 + a.level*20;
+            const rowClass = a.level===0 ? 'lvl0' : a.level===1 ? 'lvl1' : '';
+            return `<tr class="${rowClass}">
+              <td class="code">${a.code}</td>
+              <td><div class="indent-name" style="padding-inline-start:${pad}px">${escapeHtml(name)}</div></td>
+              <td><span class="badge ${a.type}">${t(a.type)}</span></td>
+              <td class="num" style="text-align:center">L${a.level}</td>
+              <td class="no-print"><button class="row-x" data-del="${a.code}" title="${t('delete')}">×</button></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="5" class="empty-msg">${t('no_data')}</td></tr>`
+        }
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById('accSearch').addEventListener('input', e=>{
+    STATE.filters.accSearch = e.target.value;
+    renderView();
+    setTimeout(()=>{ const el=document.getElementById('accSearch'); if(el){ el.focus(); el.selectionStart=el.selectionEnd=el.value.length; } },0);
+  });
+  document.getElementById('btnAddAcc').addEventListener('click', openAddAccountModal);
+  document.getElementById('btnRestoreAcc').addEventListener('click', ()=>{
+    if(!confirm(t('confirm_delete'))) return;
+    STATE.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    persistAccounts();
+    showToast(t('restored'));
+    renderView();
+  });
+  document.getElementById('btnClearAll').addEventListener('click', clearAllData);
+  document.getElementById('btnExportAcc').addEventListener('click', ()=>exportAccountsCsv());
+  document.getElementById('btnPrintAcc').addEventListener('click', ()=>printView());
+  root.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>deleteAccount(b.dataset.del)));
+}
+
+function openAddAccountModal(){
+  const backdrop = document.getElementById('modalBackdrop');
+  const body = document.getElementById('modalBody');
+  const options = STATE.accounts.map(a=>`<option value="${a.code}">${a.code} — ${STATE.lang==='ar'?a.ar:a.en}</option>`).join('');
+  body.innerHTML = `
+    <h3>${t('add_account')}</h3>
+    <div class="field"><label>${t('code')}</label><input id="mCode" class="mono" placeholder="e.g. 1025"></div>
+    <div class="field"><label>${t('name')} (AR)</label><input id="mAr" placeholder="اسم الحساب بالعربي"></div>
+    <div class="field"><label>${t('name')} (EN)</label><input id="mEn" placeholder="Account name in English"></div>
+    <div class="field"><label>${t('type')}</label>
+      <select id="mType">
+        <option value="asset">${t('asset')}</option><option value="liability">${t('liability')}</option>
+        <option value="equity">${t('equity')}</option><option value="revenue">${t('revenue')}</option>
+        <option value="expense">${t('expense')}</option>
+      </select>
+    </div>
+    <div class="field"><label>${t('level')} (0-3)</label><input id="mLevel" type="number" min="0" max="3" value="2"></div>
+    <div class="field"><label>${t('name')==='' ? '' : ''}يوضع الحساب الجديد بعد هذا الحساب مباشرة</label>
+      <select id="mAfter"><option value="">— ${STATE.lang==='ar'?'في نهاية القائمة':'at the end'} —</option>${options}</select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="mCancel">${t('cancel')}</button>
+      <button class="btn btn-primary" id="mSave">${t('save')}</button>
+    </div>
+  `;
+  backdrop.classList.add('show');
+  document.getElementById('mCancel').addEventListener('click', closeModal);
+  document.getElementById('mSave').addEventListener('click', ()=>{
+    const code = document.getElementById('mCode').value.trim();
+    const ar = document.getElementById('mAr').value.trim();
+    const en = document.getElementById('mEn').value.trim();
+    const type = document.getElementById('mType').value;
+    const level = Math.max(0, Math.min(3, parseInt(document.getElementById('mLevel').value)||0));
+    const after = document.getElementById('mAfter').value;
+    if(!code || (!ar && !en)) { showToast(STATE.lang==='ar'?'من فضلك أكملي الكود والاسم':'Please fill code and name'); return; }
+    if(STATE.accounts.some(a=>a.code===code)){ showToast(t('err_code_exists')); return; }
+    const newAcc = {code, ar: ar||en, en: en||ar, level, type};
+    if(after){
+      const idx = STATE.accounts.findIndex(a=>a.code===after);
+      STATE.accounts.splice(idx+1, 0, newAcc);
+    } else {
+      STATE.accounts.push(newAcc);
+    }
+    persistAccounts();
+    closeModal();
+    showToast(t('added'));
+    renderView();
+  });
+}
+
+function deleteAccount(code){
+  const childrenMap = buildTree();
+  if((childrenMap[code]||[]).length){ showToast(t('err_has_children')); return; }
+  const direct = directMovement();
+  if(direct[code] && (direct[code].debit || direct[code].credit)){ showToast(t('err_has_movement')); return; }
+  if(!confirm(t('confirm_delete'))) return;
+  STATE.accounts = STATE.accounts.filter(a=>a.code!==code);
+  persistAccounts();
+  showToast(t('deleted'));
+  renderView();
+}
+
+function closeModal(){ document.getElementById('modalBackdrop').classList.remove('show'); }
+
+function clearAllData(){
+  if(!confirm(t('clear_all_confirm'))) return;
+  if(!confirm(t('confirm_delete'))) return;
+  STATE.entries = [];
+  STATE.opening = {};
+  STATE.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+  STATE.jeDraft = { date: todayStr(), explanation:'', lines: [] };
+  STATE.notifications = [];
+  persistEntries();
+  persistOpening();
+  persistAccounts();
+  showToast(t('clear_all_done'));
+  STATE.view = 'dashboard';
+  renderShell();
+}
+
+function exportAccountsCsv(){
+  const rows = [[t('code'), t('name')+' (AR)', t('name')+' (EN)', t('type'), t('level')]];
+  STATE.accounts.forEach(a=> rows.push([a.code, a.ar, a.en, t(a.type), a.level]));
+  downloadCsv(rows, 'chart_of_accounts.csv');
+}
+function downloadCsv(rows, filename){
+  const csv = rows.map(r=> r.map(v=>{
+    v = String(v ?? '');
+    return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function printView(){ window.print(); }
+
+/* =====================================================================
+   قيود اليومية
+   ===================================================================== */
+function leafAccounts(){
+  const childrenMap = buildTree();
+  return STATE.accounts.filter(a=>!(childrenMap[a.code]||[]).length);
+}
+
+function accountOptionsHtml(selected){
+  const leaves = leafAccounts();
+  const rootByType = {asset:'1', liability:'2', equity:'3', revenue:'4', expense:'5'};
+  const order = ['asset','liability','equity','revenue','expense'];
+  return order.map(type=>{
+    const list = leaves.filter(a=>a.type===type);
+    if(!list.length) return '';
+    const rootAcc = accountByCode(rootByType[type]);
+    const label = rootAcc ? (STATE.lang==='ar'?rootAcc.ar:rootAcc.en) : t(type);
+    const opts = list.map(a=>{
+      const name = STATE.lang==='ar' ? a.ar : a.en;
+      return `<option value="${a.code}" ${a.code===selected?'selected':''}>${a.code} — ${name}</option>`;
+    }).join('');
+    return `<optgroup label="${escapeHtml(label)}">${opts}</optgroup>`;
+  }).join('');
+}
+
+function renderJournal(root){
+  const dt = lineTotals(STATE.jeDraft.lines);
+  const diff = dt.debit - dt.credit;
+  const canPost = STATE.jeDraft.lines.length>=2 && Math.abs(diff)<0.004 && dt.debit>0;
+
+  const filtered = STATE.entries;
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('journal')}</h2><p>${t('journal_sub')}</p></div>
+      <div class="actions">
+        <button class="btn" id="btnExportJournal">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintJournal">${t('print')}</button>
+      </div>
+    </div>
+
+    <div class="je-card no-print">
+      <div class="je-banner" id="jeBanner"></div>
+      <div class="je-top">
+        <div class="field"><label>${t('date')}</label><input id="jeDate" value="${STATE.jeDraft.date}" placeholder="DD/MM/YYYY"></div>
+        <div class="field"><label>${t('explanation')}</label><input id="jeExpl" value="${escapeHtml(STATE.jeDraft.explanation)}" placeholder="${STATE.lang==='ar'?'وصف القيد...':'Entry description...'}"></div>
+        <div class="field"><label>&nbsp;</label><button class="btn btn-gold" id="btnAddLine">+ ${t('add_line')}</button></div>
+      </div>
+      <datalist id="accountsDatalist">
+        ${leafAccounts().map(a=>`<option value="${escapeHtml(acctLabel(a))}">`).join('')}
+      </datalist>
+      <div class="je-lines" id="jeLines">
+        <div class="je-line-row je-line-head">
+          <div>${t('code')} / ${t('name')}</div><div>${t('debit')}</div><div>${t('credit')}</div><div></div>
+        </div>
+        ${STATE.jeDraft.lines.map((l,i)=>{
+          const acc = accountByCode(l.code);
+          return `
+          <div class="je-line-row">
+            <div class="line-account-cell">
+              <input data-idx="${i}" class="lineCode" list="accountsDatalist" autocomplete="off"
+                     value="${acc ? escapeHtml(acctLabel(acc)) : ''}" placeholder="${t('search_accounts_ph')}">
+              ${acc ? `<span class="badge ${acc.type} line-type-badge">${t(acc.type)}</span>` : `<span class="badge neutral line-type-badge">${STATE.lang==='ar'?'اختاري حساب':'pick an account'}</span>`}
+            </div>
+            <input data-idx="${i}" class="lineDebit mono" type="number" step="0.01" min="0" value="${l.debit||''}" placeholder="0.00">
+            <input data-idx="${i}" class="lineCredit mono" type="number" step="0.01" min="0" value="${l.credit||''}" placeholder="0.00">
+            <button class="row-x" data-rmline="${i}">×</button>
+          </div>
+        `;}).join('') || `<div class="empty-msg" style="padding:20px;">${STATE.lang==='ar'?'أضيفي أول سطر بالضغط على "إضافة سطر"':'Add your first line with "Add Line"'}</div>`}
+      </div>
+      <div class="je-totals">${jeTotalsInnerHtml(dt, diff, canPost)}</div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr>
+          <th style="width:60px">${t('je_no')}</th><th style="width:100px">${t('date')}</th><th>${t('code')}</th><th>${t('name')}</th>
+          <th style="width:110px">${t('debit')}</th><th style="width:110px">${t('credit')}</th><th>${t('explanation')}</th><th style="width:50px" class="no-print"></th>
+        </tr></thead>
+        <tbody>
+        ${
+          filtered.slice().reverse().flatMap(je=>{
+            return je.lines.map((l,i)=>{
+              const acc = accountByCode(l.code);
+              const name = acc ? (STATE.lang==='ar'?acc.ar:acc.en) : l.code;
+              return `<tr>
+                <td class="code">${i===0?'#'+je.no:''}</td>
+                <td class="mono">${i===0?je.date:''}</td>
+                <td class="code">${l.code}</td>
+                <td>${escapeHtml(name)}</td>
+                <td class="num">${Number(l.debit)?fmt(l.debit):'-'}</td>
+                <td class="num">${Number(l.credit)?fmt(l.credit):'-'}</td>
+                <td>${i===0?escapeHtml(je.explanation||''):''}</td>
+                <td class="no-print">${i===0?`<button class="row-x" data-je-id="${je.id}">×</button>`:''}</td>
+              </tr>`;
+            });
+          }).join('') || `<tr><td colspan="8" class="empty-msg">${t('no_data')}</td></tr>`
+        }
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // events
+  document.getElementById('jeBanner').innerHTML = jeBannerHtml(dt, diff);
+  document.getElementById('jeDate').addEventListener('change', e=>STATE.jeDraft.date = e.target.value);
+  document.getElementById('jeExpl').addEventListener('input', e=>STATE.jeDraft.explanation = e.target.value);
+  document.getElementById('btnAddLine').addEventListener('click', ()=>{
+    STATE.jeDraft.lines.push({code: leafAccounts()[0]?.code || '', debit:'', credit:''});
+    renderView();
+  });
+  root.querySelectorAll('[data-rmline]').forEach(b=>b.addEventListener('click', ()=>{
+    STATE.jeDraft.lines.splice(Number(b.dataset.rmline),1);
+    renderView();
+  }));
+  root.querySelectorAll('.lineCode').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = Number(e.target.dataset.idx);
+      const match = leafAccounts().find(a=>acctLabel(a)===e.target.value);
+      if(match){
+        STATE.jeDraft.lines[idx].code = match.code;
+        renderView();
+      }
+    });
+    inp.addEventListener('blur', e=>{
+      const idx = Number(e.target.dataset.idx);
+      const acc = accountByCode(STATE.jeDraft.lines[idx].code);
+      e.target.value = acc ? acctLabel(acc) : '';
+    });
+  });
+  root.querySelectorAll('.lineDebit').forEach(inp=>inp.addEventListener('input', e=>{
+    STATE.jeDraft.lines[Number(e.target.dataset.idx)].debit = e.target.value;
+    if(e.target.value) STATE.jeDraft.lines[Number(e.target.dataset.idx)].credit = '';
+    refreshJeTotalsOnly();
+  }));
+  root.querySelectorAll('.lineCredit').forEach(inp=>inp.addEventListener('input', e=>{
+    STATE.jeDraft.lines[Number(e.target.dataset.idx)].credit = e.target.value;
+    if(e.target.value) STATE.jeDraft.lines[Number(e.target.dataset.idx)].debit = '';
+    refreshJeTotalsOnly();
+  }));
+  document.getElementById('btnClearDraft').addEventListener('click', ()=>{
+    STATE.jeDraft = { date: todayStr(), explanation:'', lines: [] };
+    renderView();
+  });
+  document.getElementById('btnPostEntry').addEventListener('click', postCurrentEntry);
+
+  root.querySelectorAll('[data-je-id]').forEach(b=>b.addEventListener('click', ()=>{
+    if(!confirm(t('confirm_delete'))) return;
+    STATE.entries = STATE.entries.filter(je=>je.id!==b.dataset.jeId);
+    persistEntries();
+    showToast(t('deleted'));
+    pushNotification(STATE.lang==='ar' ? 'تم حذف قيد اليومية — تم تحديث كل التقارير' : 'Journal entry deleted — all reports updated');
+    renderShell();
+  }));
+  document.getElementById('btnExportJournal').addEventListener('click', ()=>{
+    const rows=[[t('je_no'),t('date'),t('code'),t('name'),t('debit'),t('credit'),t('explanation')]];
+    STATE.entries.forEach(je=>je.lines.forEach(l=>{
+      const acc = accountByCode(l.code);
+      rows.push([je.no, je.date, l.code, acc?(STATE.lang==='ar'?acc.ar:acc.en):'', l.debit||0, l.credit||0, je.explanation||'']);
+    }));
+    downloadCsv(rows, 'journal_entries.csv');
+  });
+  document.getElementById('btnPrintJournal').addEventListener('click', printView);
+}
+
+function acctLabel(a){
+  const name = STATE.lang==='ar' ? a.ar : a.en;
+  return `${a.code} — ${name}`;
+}
+
+function jeBannerHtml(dt, diff){
+  const hasLines = STATE.jeDraft.lines.length > 0;
+  if(!hasLines) return '';
+  const balanced = Math.abs(diff) < 0.004 && dt.debit > 0;
+  if(balanced){
+    return `<div class="je-banner-msg ok">✓ ${t('is_balanced')} — ${STATE.lang==='ar'?'جاهز للترحيل':'ready to post'}</div>`;
+  }
+  return `<div class="je-banner-msg bad">⚠ ${t('not_balanced')} — ${STATE.lang==='ar'?'أكملي الجانب الآخر قبل الترحيل':'complete the other side before posting'}</div>`;
+}
+
+function jeTotalsInnerHtml(dt, diff, canPost){
+  const hasLines = STATE.jeDraft.lines.length > 0;
+  const balanced = hasLines && Math.abs(diff) < 0.004 && dt.debit > 0;
+  const statusHtml = hasLines
+    ? `<span class="je-status ${balanced ? 'ok':'bad'}">${balanced ? t('is_balanced') : t('not_balanced')}</span>`
+    : '';
+  return `
+    <span>${t('debit')}: <b>${fmt(dt.debit)}</b></span>
+    <span>${t('credit')}: <b>${fmt(dt.credit)}</b></span>
+    <span>${t('difference')}: <b style="color:${Math.abs(diff)<0.004?'var(--good)':'var(--bad)'}">${fmt(diff)}</b></span>
+    ${statusHtml}
+    <span style="flex:1"></span>
+    <button class="btn" id="btnClearDraft">${t('clear_draft')}</button>
+    <button class="btn ${canPost?'btn-success':'btn-primary'}" id="btnPostEntry" ${canPost?'':'disabled'}>${t('post_entry')}</button>
+  `;
+}
+
+function bindJeTotalsButtons(){
+  document.getElementById('btnClearDraft').addEventListener('click', ()=>{
+    STATE.jeDraft = { date: todayStr(), explanation:'', lines: [] };
+    renderView();
+  });
+  document.getElementById('btnPostEntry').addEventListener('click', postCurrentEntry);
+}
+
+function refreshJeTotalsOnly(){
+  // إعادة رسم خفيفة لتحديث الإجماليات والبانر فقط دون فقد التركيز من الحقول
+  const dt = lineTotals(STATE.jeDraft.lines);
+  const diff = dt.debit - dt.credit;
+  const canPost = STATE.jeDraft.lines.length>=2 && Math.abs(diff)<0.004 && dt.debit>0;
+  const totalsEl = document.querySelector('.je-totals');
+  const bannerEl = document.getElementById('jeBanner');
+  if(bannerEl) bannerEl.innerHTML = jeBannerHtml(dt, diff);
+  if(!totalsEl) return;
+  totalsEl.innerHTML = jeTotalsInnerHtml(dt, diff, canPost);
+  bindJeTotalsButtons();
+}
+
+function postCurrentEntry(){
+  const dt = lineTotals(STATE.jeDraft.lines);
+  if(STATE.jeDraft.lines.length<2){ showToast(t('err_empty_lines')); return; }
+  if(Math.abs(dt.debit-dt.credit)>0.004){ showToast(t('err_unbalanced')); return; }
+  const nextNo = (STATE.entries.reduce((m,e)=>Math.max(m,e.no),0)) + 1;
+  STATE.entries.push({
+    id: uid(), no: nextNo, date: STATE.jeDraft.date || todayStr(), explanation: STATE.jeDraft.explanation,
+    lines: STATE.jeDraft.lines.map(l=>({code:l.code, debit:Number(l.debit)||0, credit:Number(l.credit)||0}))
+  });
+  persistEntries();
+  STATE.jeDraft = { date: todayStr(), explanation:'', lines: [] };
+  pushNotification(tf('notif_posted', {no: nextNo}));
+  showToast(t('posted'));
+  updateStatusPill();
+  renderShell();
+}
+
+function pushNotification(text){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  STATE.notifications.push({ id: uid(), text, time: `${p(d.getHours())}:${p(d.getMinutes())}`, read:false });
+  if(STATE.notifications.length > 30) STATE.notifications.shift();
+  STATE.notifOpen = true;
+}
+
+/* =====================================================================
+   ميزان المراجعة
+   ===================================================================== */
+function renderTrial(root){
+  const { childrenMap, direct, subtree, openingDir, subtreeOpening } = getReportData();
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('trial')}</h2><p>${t('trial_sub')}</p></div>
+      <div class="actions">
+        <button class="btn" id="btnExportTrial">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintTrial">${t('print')}</button>
+      </div>
+    </div>
+    <div class="checkline no-print">
+      <input type="checkbox" id="showEmptyTrial" ${STATE.showEmptyTrial?'checked':''}>
+      <label for="showEmptyTrial">${t('show_empty_boy')}</label>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:90px">${t('code')}</th>
+            <th rowspan="2">${t('name')}</th>
+            <th colspan="2" style="text-align:center">${t('boy')}</th>
+            <th colspan="2" style="text-align:center">${t('movement')}</th>
+            <th colspan="2" style="text-align:center">${t('total_col')}</th>
+            <th colspan="2" style="text-align:center">${t('balances')}</th>
+          </tr>
+          <tr>
+            <th style="width:105px">${t('debit')}</th><th style="width:105px">${t('credit')}</th>
+            <th style="width:105px">${t('debit')}</th><th style="width:105px">${t('credit')}</th>
+            <th style="width:105px">${t('debit')}</th><th style="width:105px">${t('credit')}</th>
+            <th style="width:105px">${t('debit')}</th><th style="width:105px">${t('credit')}</th>
+          </tr>
+        </thead>
+        <tbody>
+        ${renderTrialRows(childrenMap, subtree, openingDir, subtreeOpening)}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('showEmptyTrial').addEventListener('change', e=>{
+    STATE.showEmptyTrial = e.target.checked;
+    renderView();
+  });
+  root.querySelectorAll('.boyInput').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const code = e.target.dataset.code;
+      const side = e.target.dataset.side; // debit | credit
+      const val = Number(e.target.value)||0;
+      if(!STATE.opening[code]) STATE.opening[code] = {debit:0, credit:0};
+      STATE.opening[code][side] = val;
+      persistOpening();
+      renderView();
+    });
+  });
+  document.getElementById('btnExportTrial').addEventListener('click', ()=>{
+    const rows=[[t('code'),t('name'),t('boy')+' '+t('debit'),t('boy')+' '+t('credit'),t('movement')+' '+t('debit'),t('movement')+' '+t('credit'),t('total_col')+' '+t('debit'),t('total_col')+' '+t('credit'),t('balances')+' '+t('debit'),t('balances')+' '+t('credit')]];
+    STATE.accounts.forEach(a=>{
+      const mv = subtree[a.code]||{debit:0,credit:0};
+      const boy = subtreeOpening[a.code]||{debit:0,credit:0};
+      if(!STATE.showEmptyTrial && !mv.debit && !mv.credit && !boy.debit && !boy.credit) return;
+      const totD = mv.debit+boy.debit, totC = mv.credit+boy.credit;
+      const bD = totD>=totC ? (totD-totC) : 0, bC = totC>totD ? (totC-totD) : 0;
+      rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, boy.debit.toFixed(2), boy.credit.toFixed(2), mv.debit.toFixed(2), mv.credit.toFixed(2), totD.toFixed(2), totC.toFixed(2), bD.toFixed(2), bC.toFixed(2)]);
+    });
+    downloadCsv(rows, 'trial_balance.csv');
+  });
+  document.getElementById('btnPrintTrial').addEventListener('click', printView);
+}
+
+function renderTrialRows(childrenMap, subtree, openingDir, subtreeOpening){
+  let totBoyD=0, totBoyC=0, totMvD=0, totMvC=0, totTotD=0, totTotC=0;
+  const rows = STATE.accounts.map(a=>{
+    const mv = subtree[a.code] || {debit:0,credit:0};
+    const boy = subtreeOpening[a.code] || {debit:0,credit:0};
+    const isLeaf = !(childrenMap[a.code]||[]).length;
+    const hasAny = mv.debit || mv.credit || boy.debit || boy.credit;
+    if(!STATE.showEmptyTrial && !hasAny) return '';
+    const totD = mv.debit + boy.debit, totC = mv.credit + boy.credit;
+    const balD = totD>=totC ? (totD-totC) : 0, balC = totC>totD ? (totC-totD) : 0;
+    if(isLeaf){ totBoyD+=boy.debit; totBoyC+=boy.credit; totMvD+=mv.debit; totMvC+=mv.credit; totTotD+=totD; totTotC+=totC; }
+    const name = STATE.lang==='ar' ? a.ar : a.en;
+    const pad = 14 + a.level*20;
+    const rowClass = a.level===0 ? 'lvl0' : a.level===1 ? 'lvl1' : '';
+    const ownBoy = openingDir[a.code] || {debit:0,credit:0};
+    const boyDebitCell = isLeaf
+      ? `<input class="boyInput mono trial-input" data-code="${a.code}" data-side="debit" type="number" step="0.01" min="0" value="${ownBoy.debit||''}" placeholder="-">`
+      : `<span class="num">${boy.debit?fmt(boy.debit):'-'}</span>`;
+    const boyCreditCell = isLeaf
+      ? `<input class="boyInput mono trial-input" data-code="${a.code}" data-side="credit" type="number" step="0.01" min="0" value="${ownBoy.credit||''}" placeholder="-">`
+      : `<span class="num">${boy.credit?fmt(boy.credit):'-'}</span>`;
+    return `<tr class="${rowClass}">
+      <td class="code">${a.code}</td>
+      <td><div class="indent-name" style="padding-inline-start:${pad}px">${escapeHtml(name)}</div></td>
+      <td class="num">${boyDebitCell}</td><td class="num">${boyCreditCell}</td>
+      <td class="num">${mv.debit?fmt(mv.debit):'-'}</td><td class="num">${mv.credit?fmt(mv.credit):'-'}</td>
+      <td class="num">${totD?fmt(totD):'-'}</td><td class="num">${totC?fmt(totC):'-'}</td>
+      <td class="num">${balD?fmt(balD):'-'}</td><td class="num">${balC?fmt(balC):'-'}</td>
+    </tr>`;
+  }).filter(Boolean).join('');
+  if(!rows) return `<tr><td colspan="10" class="empty-msg">${t('no_data')}</td></tr>`;
+  const totBalD = totTotD>=totTotC ? (totTotD-totTotC) : 0, totBalC = totTotC>totTotD ? (totTotC-totTotD) : 0;
+  return rows + `<tr class="foot-total">
+    <td colspan="2">${t('total')}</td>
+    <td class="num">${fmt(totBoyD)}</td><td class="num">${fmt(totBoyC)}</td>
+    <td class="num">${fmt(totMvD)}</td><td class="num">${fmt(totMvC)}</td>
+    <td class="num">${fmt(totTotD)}</td><td class="num">${fmt(totTotC)}</td>
+    <td class="num">${fmt(totBalD)}</td><td class="num">${fmt(totBalC)}</td>
+  </tr>`;
+}
+
+/* =====================================================================
+   الأستاذ العام
+   ===================================================================== */
+function renderLedger(root){
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('ledger')}</h2><p>${t('ledger_sub')}</p></div>
+      <div class="actions">
+        <button class="btn" id="btnExportLedger">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintLedger">${t('print')}</button>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <select class="search-input" id="ledgerSelect">
+        <option value="">${t('select_account')}</option>
+        ${accountOptionsHtml(STATE.ledgerCode)}
+      </select>
+    </div>
+    <div id="ledgerBody">${STATE.ledgerCode ? renderLedgerTable(STATE.ledgerCode) : `<div class="table-card"><div class="empty-msg">${t('select_account')}</div></div>`}</div>
+  `;
+  document.getElementById('ledgerSelect').value = STATE.ledgerCode || '';
+  document.getElementById('ledgerSelect').addEventListener('change', e=>{
+    STATE.ledgerCode = e.target.value || null;
+    document.getElementById('ledgerBody').innerHTML = STATE.ledgerCode ? renderLedgerTable(STATE.ledgerCode) : `<div class="table-card"><div class="empty-msg">${t('select_account')}</div></div>`;
+  });
+  document.getElementById('btnExportLedger').addEventListener('click', ()=>{
+    if(!STATE.ledgerCode) return;
+    const {rows} = ledgerRowsFor(STATE.ledgerCode);
+    const out=[[t('date'),t('je_no'),t('counterpart'),t('debit'),t('credit'),t('running_balance')]];
+    rows.forEach(r=>out.push([r.date,r.no,r.counterpart,r.debit?r.debit.toFixed(2):'',r.credit?r.credit.toFixed(2):'',r.running.toFixed(2)]));
+    downloadCsv(out, 'general_ledger.csv');
+  });
+  document.getElementById('btnPrintLedger').addEventListener('click', printView);
+}
+
+function ledgerRowsFor(code){
+  const acc = accountByCode(code);
+  const opening = STATE.opening[code] || {debit:0, credit:0};
+  const openingBal = normalBalance(acc.type, Number(opening.debit)||0, Number(opening.credit)||0);
+  const relevant = STATE.entries
+    .filter(je=>je.lines.some(l=>l.code===code))
+    .slice()
+    .sort((a,b)=>{ const da=parseDateDMY(a.date), db=parseDateDMY(b.date); return (da&&db) ? da-db : a.no-b.no; });
+  let running = openingBal;
+  const rows = [];
+  relevant.forEach(je=>{
+    je.lines.filter(l=>l.code===code).forEach(l=>{
+      const delta = normalBalance(acc.type, Number(l.debit)||0, Number(l.credit)||0);
+      running += delta;
+      const others = je.lines.filter(x=>x!==l).map(x=>{ const oa=accountByCode(x.code); return oa?(STATE.lang==='ar'?oa.ar:oa.en):x.code; });
+      rows.push({ date: je.date, no: je.no, counterpart: others.join(' / ') || '-', debit: Number(l.debit)||0, credit: Number(l.credit)||0, running });
+    });
+  });
+  return {rows, opening: openingBal, closing: running};
+}
+
+function renderLedgerTable(code){
+  const acc = accountByCode(code);
+  const name = acc ? (STATE.lang==='ar'?acc.ar:acc.en) : code;
+  const {rows, opening, closing} = ledgerRowsFor(code);
+  return `
+    <div class="table-card">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--line)">
+        <div class="code" style="font-size:15px;font-weight:700">${code} — ${escapeHtml(name)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${t('type')}: ${t(acc.type)} · ${t('level')} L${acc.level}</div>
+      </div>
+      <table>
+        <thead><tr><th>${t('date')}</th><th>${t('je_no')}</th><th>${t('counterpart')}</th><th>${t('debit')}</th><th>${t('credit')}</th><th>${t('running_balance')}</th></tr></thead>
+        <tbody>
+        <tr class="lvl1"><td colspan="5">${t('opening')}</td><td class="num">${fmt(opening)}</td></tr>
+        ${
+          rows.map(r=>`<tr><td class="mono">${r.date}</td><td class="code">#${r.no}</td><td>${escapeHtml(r.counterpart)}</td>
+            <td class="num">${r.debit?fmt(r.debit):'-'}</td><td class="num">${r.credit?fmt(r.credit):'-'}</td><td class="num">${fmt(r.running)}</td></tr>`).join('')
+          || `<tr><td colspan="6" class="empty-msg" style="padding:16px">${t('no_data')}</td></tr>`
+        }
+        <tr class="foot-total"><td colspan="5">${t('closing')}</td><td class="num">${fmt(closing)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   قائمة الدخل
+   ===================================================================== */
+function renderIncome(root){
+  const { subtree, totals } = getReportData();
+  const revRows = STATE.accounts.filter(a=>a.type==='revenue' && (subtree[a.code]?.debit || subtree[a.code]?.credit));
+  const expRows = STATE.accounts.filter(a=>a.type==='expense' && (subtree[a.code]?.debit || subtree[a.code]?.credit));
+  const netIncome = (totals.revenue||0) - (totals.expense||0);
+
+  function rowsHtml(list, type){
+    return list.map(a=>{
+      const mv = subtree[a.code];
+      const bal = normalBalance(type, mv.debit, mv.credit);
+      const name = STATE.lang==='ar'?a.ar:a.en;
+      const pad = 14 + a.level*20;
+      const rowClass = a.level===0 ? 'lvl0' : a.level===1 ? 'lvl1' : '';
+      return `<tr class="${rowClass}"><td class="code">${a.code}</td><td><div class="indent-name" style="padding-inline-start:${pad}px">${escapeHtml(name)}</div></td><td class="num">${fmt(bal)}</td></tr>`;
+    }).join('');
+  }
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('income')}</h2><p>${t('income_sub')}</p></div>
+      <div class="actions">
+        <button class="btn" id="btnExportIncome">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintIncome">${t('print')}</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th style="width:100px">${t('code')}</th><th>${t('name')}</th><th style="width:140px">${t('balances')}</th></tr></thead>
+        <tbody>
+          <tr class="section-band"><td colspan="3">${t('revenue')}</td></tr>
+          ${rowsHtml(revRows,'revenue') || `<tr><td colspan="3" class="empty-msg">${t('no_data')}</td></tr>`}
+          <tr class="foot-total"><td colspan="2">${t('total_revenue_line')}</td><td class="num">${fmt(totals.revenue)}</td></tr>
+          <tr class="section-band"><td colspan="3">${t('expense')}</td></tr>
+          ${rowsHtml(expRows,'expense') || `<tr><td colspan="3" class="empty-msg">${t('no_data')}</td></tr>`}
+          <tr class="foot-total"><td colspan="2">${t('total_expenses_line')}</td><td class="num">${fmt(totals.expense)}</td></tr>
+          <tr class="net-band"><td colspan="2">${t('net_income')}</td><td class="num">${fmt(netIncome)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('btnExportIncome').addEventListener('click', ()=>{
+    const rows=[[t('code'),t('name'),t('balances')]];
+    revRows.forEach(a=>rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, normalBalance('revenue',subtree[a.code].debit,subtree[a.code].credit).toFixed(2)]));
+    rows.push([t('total_revenue_line'),'',totals.revenue.toFixed(2)]);
+    expRows.forEach(a=>rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, normalBalance('expense',subtree[a.code].debit,subtree[a.code].credit).toFixed(2)]));
+    rows.push([t('total_expenses_line'),'',totals.expense.toFixed(2)]);
+    rows.push([t('net_income'),'',netIncome.toFixed(2)]);
+    downloadCsv(rows, 'income_statement.csv');
+  });
+  document.getElementById('btnPrintIncome').addEventListener('click', printView);
+}
+
+/* =====================================================================
+   الميزانية العمومية
+   ===================================================================== */
+function renderBalance(root){
+  const { subtree, totals, netIncome } = getReportData();
+  const assetRows = STATE.accounts.filter(a=>a.type==='asset' && (subtree[a.code]?.debit || subtree[a.code]?.credit));
+  const liabRows = STATE.accounts.filter(a=>a.type==='liability' && (subtree[a.code]?.debit || subtree[a.code]?.credit));
+  const eqRows = STATE.accounts.filter(a=>a.type==='equity' && (subtree[a.code]?.debit || subtree[a.code]?.credit));
+  const liabEqTotal = (totals.liability||0) + (totals.equity||0) + netIncome;
+
+  function rowsHtml(list, type){
+    return list.map(a=>{
+      const mv = subtree[a.code];
+      const bal = normalBalance(type, mv.debit, mv.credit);
+      const name = STATE.lang==='ar'?a.ar:a.en;
+      const pad = 14 + a.level*20;
+      const rowClass = a.level===0 ? 'lvl0' : a.level===1 ? 'lvl1' : '';
+      return `<tr class="${rowClass}"><td class="code">${a.code}</td><td><div class="indent-name" style="padding-inline-start:${pad}px">${escapeHtml(name)}</div></td><td class="num">${fmt(bal)}</td></tr>`;
+    }).join('');
+  }
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div><h2>${t('balance')}</h2><p>${t('balance_sub')}</p></div>
+      <div class="actions">
+        <button class="btn" id="btnExportBal">${t('export_excel')}</button>
+        <button class="btn" id="btnPrintBal">${t('print')}</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th style="width:100px">${t('code')}</th><th>${t('name')}</th><th style="width:140px">${t('balances')}</th></tr></thead>
+        <tbody>
+          <tr class="section-band"><td colspan="3">${t('assets_section')}</td></tr>
+          ${rowsHtml(assetRows,'asset') || `<tr><td colspan="3" class="empty-msg">${t('no_data')}</td></tr>`}
+          <tr class="foot-total"><td colspan="2">${t('total_assets')}</td><td class="num">${fmt(totals.asset)}</td></tr>
+
+          <tr class="section-band"><td colspan="3">${t('total_liab_eq')}</td></tr>
+          ${rowsHtml(liabRows,'liability') || ''}
+          <tr class="foot-total"><td colspan="2">${t('total_liab')}</td><td class="num">${fmt(totals.liability)}</td></tr>
+          ${rowsHtml(eqRows,'equity') || ''}
+          <tr><td class="code">—</td><td><div class="indent-name" style="padding-inline-start:14px">${t('retained_current')}</div></td><td class="num">${fmt(netIncome)}</td></tr>
+          <tr class="foot-total"><td colspan="2">${t('total_eq')}</td><td class="num">${fmt((totals.equity||0)+netIncome)}</td></tr>
+          <tr class="net-band"><td colspan="2">${t('total_liab_eq')}</td><td class="num">${fmt(liabEqTotal)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('btnExportBal').addEventListener('click', ()=>{
+    const rows=[[t('code'),t('name'),t('balances')]];
+    assetRows.forEach(a=>rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, normalBalance('asset',subtree[a.code].debit,subtree[a.code].credit).toFixed(2)]));
+    rows.push([t('total_assets'),'',totals.asset.toFixed(2)]);
+    liabRows.forEach(a=>rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, normalBalance('liability',subtree[a.code].debit,subtree[a.code].credit).toFixed(2)]));
+    rows.push([t('total_liab'),'',totals.liability.toFixed(2)]);
+    eqRows.forEach(a=>rows.push([a.code, STATE.lang==='ar'?a.ar:a.en, normalBalance('equity',subtree[a.code].debit,subtree[a.code].credit).toFixed(2)]));
+    rows.push([t('retained_current'),'',netIncome.toFixed(2)]);
+    rows.push([t('total_liab_eq'),'',liabEqTotal.toFixed(2)]);
+    downloadCsv(rows, 'balance_sheet.csv');
+  });
+  document.getElementById('btnPrintBal').addEventListener('click', printView);
+}
+
+/* =====================================================================
+   بوابة الدخول (Login / Register Gate)
+   ===================================================================== */
+let AUTH_MODE = 'login'; // 'login' | 'register'
+let AUTH_ERR = '';
+
+function renderAuthGate(){
+  const users = getUsers();
+  if(Object.keys(users).length === 0) AUTH_MODE = 'register';
+  const app = document.getElementById('app');
+  document.documentElement.lang = STATE.lang;
+  document.documentElement.dir = STATE.lang==='ar' ? 'rtl' : 'ltr';
+
+  const isLogin = AUTH_MODE === 'login';
+  app.innerHTML = `
+    <div class="auth-screen">
+      <div class="auth-blob b1"></div>
+      <div class="auth-blob b2"></div>
+      <div class="auth-blob b3"></div>
+      <div class="auth-blob b4"></div>
+      <button class="langbtn auth-lang" id="authLangToggle">${STATE.lang==='ar' ? 'EN' : 'AR'}</button>
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark">م</div>
+          <div>
+            <div class="brand-name">${STATE.lang==='ar'?'ميزان':'Mizan'}</div>
+            <div class="brand-sub">${t('app_tagline')}</div>
+          </div>
+        </div>
+        <div class="auth-tagline">${t('welcome_headline')}</div>
+        <h2 class="auth-title">${isLogin ? t('welcome_back') : t('create_your_account')}</h2>
+        ${AUTH_ERR ? `<div class="auth-error">${escapeHtml(AUTH_ERR)}</div>` : ''}
+        <div class="field"><label>${t('username')}</label><input id="authUser" autocomplete="username"></div>
+        <div class="field"><label>${t('password')}</label><input id="authPass" type="password" autocomplete="${isLogin?'current-password':'new-password'}"></div>
+        <button class="btn btn-primary auth-submit" id="authSubmit">${isLogin ? t('login_btn') : t('create_account_btn')}</button>
+        <div class="auth-switch">
+          ${
+            Object.keys(users).length
+              ? `${isLogin ? t('no_account_yet') : t('have_account')} <button id="authSwitch">${isLogin ? t('register') : t('login')}</button>`
+              : ''
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('authLangToggle').addEventListener('click', ()=>{
+    STATE.lang = STATE.lang==='ar' ? 'en' : 'ar';
+    persistLang();
+    renderAuthGate();
+  });
+  document.getElementById('authSwitch')?.addEventListener('click', ()=>{
+    AUTH_MODE = isLogin ? 'register' : 'login';
+    AUTH_ERR = '';
+    renderAuthGate();
+  });
+  const submit = ()=>{
+    const u = document.getElementById('authUser').value;
+    const p = document.getElementById('authPass').value;
+    if(isLogin){
+      const res = loginUser(u, p);
+      if(!res.ok){ AUTH_ERR = res.msg; renderAuthGate(); return; }
+      setSessionUser(res.display);
+      STATE.user = res.display;
+      showWelcomeOverlay(res.display);
+    } else {
+      const res = registerUser(u, p);
+      if(!res.ok){ AUTH_ERR = res.msg; renderAuthGate(); return; }
+      AUTH_ERR = '';
+      AUTH_MODE = 'login';
+      showToast(t('account_created'));
+      renderAuthGate();
+    }
+  };
+  document.getElementById('authSubmit').addEventListener('click', submit);
+  document.getElementById('authPass').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+}
+
+function bootApp(){
+  STATE.view = 'dashboard';
+  loadState();
+  renderShell();
+}
+
+function showWelcomeOverlay(displayName){
+  const taglinesAr = [
+    'كل رقم بتسجليه بيبني صورة أوضح لمستقبل شركتك.',
+    'الدقة النهاردة، هي الثقة بكرة في قراراتك المالية.',
+    'دفاتر متزنة، قرارات أذكى.'
+  ];
+  const taglinesEn = [
+    'Every entry you post builds a clearer picture of your business.',
+    "Today's accuracy is tomorrow's confidence in every financial decision.",
+    'Balanced books, smarter decisions.'
+  ];
+  const list = STATE.lang==='ar' ? taglinesAr : taglinesEn;
+  const tagline = list[Math.floor(Math.random()*list.length)];
+
+  const app = document.getElementById('app');
+  const overlay = document.createElement('div');
+  overlay.className = 'welcome-overlay';
+  overlay.innerHTML = `
+    <div class="welcome-mark">م</div>
+    <div class="welcome-hello">${t('welcome_user')}</div>
+    <div class="welcome-name">${escapeHtml(displayName)}</div>
+    <div class="welcome-tagline">${t('welcome_headline')} — ${escapeHtml(tagline)}</div>
+    <button class="btn btn-gold welcome-enter" id="welcomeEnter">${STATE.lang==='ar'?'ابدئي':'Get Started'} →</button>
+  `;
+  app.appendChild(overlay);
+
+  const proceed = ()=>{
+    overlay.classList.add('out');
+    setTimeout(()=>{ overlay.remove(); bootApp(); }, 380);
+  };
+  document.getElementById('welcomeEnter').addEventListener('click', proceed);
+  setTimeout(proceed, 2600);
+}
+
+/* =====================================================================
+   بدء التشغيل
+   ===================================================================== */
+const existingSession = getSessionUser();
+if(existingSession){
+  STATE.user = existingSession;
+  bootApp();
+} else {
+  renderAuthGate();
+}
+</script>
+</body>
+
+</html>
